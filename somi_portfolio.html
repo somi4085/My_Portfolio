@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Somi Singh — AI/ML Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{--ink:#1a1714;--ink-light:#4a4540;--ink-faint:#9a9590;--paper:#faf7f2;--paper-dark:#f0ebe0;--paper-darker:#e5ded0;--accent:#c4622d;--accent-light:#e8a07a;--accent-pale:#f5dece;--green:#2d5a3d;--green-pale:#d8eadf;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Lora',Georgia,serif;line-height:1.7;overflow-x:hidden;}
+
+#welcome-overlay{position:fixed;inset:0;z-index:9999;background:#1a1714;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity 0.8s ease,visibility 0.8s ease;}
+#welcome-overlay.hidden{opacity:0;visibility:hidden;}
+.welcome-inner{text-align:center;padding:2rem;max-width:500px;}
+.welcome-inner .hand-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#e8a07a;margin-bottom:1.5rem;display:block;}
+.welcome-inner h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:#faf7f2;font-weight:400;line-height:1.15;margin-bottom:0.5rem;}
+.welcome-inner h1 em{color:#e8a07a;font-style:italic;}
+.welcome-inner p{color:#888;font-size:14px;font-family:'DM Mono',monospace;margin-bottom:2rem;}
+.welcome-input-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+#visitor-name{background:transparent;border:none;border-bottom:1px solid #555;color:#faf7f2;font-family:'Playfair Display',serif;font-size:18px;padding:8px 4px;outline:none;width:240px;text-align:center;}
+#visitor-name::placeholder{color:#555;}
+#visitor-name:focus{border-bottom-color:#e8a07a;}
+#enter-btn{background:#c4622d;color:#faf7f2;border:none;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:10px 24px;cursor:pointer;transition:background 0.2s;}
+#enter-btn:hover{background:#e8a07a;color:#1a1714;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(250,247,242,0.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--paper-darker);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--ink);text-decoration:none;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-light);text-decoration:none;transition:color 0.2s;}
+.nav-links a:hover{color:var(--accent);}
+#greeting-tag{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:1px;}
+
+.hero{min-height:100vh;padding:120px 2rem 80px;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;display:flex;align-items:center;gap:12px;}
+.hero-eyebrow::before{content:'';display:inline-block;width:32px;height:1px;background:var(--accent);}
+.hero-name{font-family:'Playfair Display',serif;font-size:clamp(3rem,6vw,5.5rem);font-weight:700;line-height:1.05;color:var(--ink);margin-bottom:0.4rem;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(1.1rem,2.5vw,1.6rem);font-style:italic;color:var(--ink-light);margin-bottom:1.5rem;}
+.hero-desc{font-size:15px;color:var(--ink-light);max-width:420px;line-height:1.8;margin-bottom:2rem;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;}
+.btn-primary{background:var(--ink);color:var(--paper);padding:12px 28px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:background 0.2s;display:inline-block;}
+.btn-primary:hover{background:var(--accent);}
+.btn-outline{border:1px solid var(--ink-light);color:var(--ink-light);padding:12px 28px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:all 0.2s;display:inline-block;}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.hero-card{background:var(--paper-dark);border:1px solid var(--paper-darker);padding:2.5rem;position:relative;}
+.hero-card::before{content:'';position:absolute;top:-6px;left:-6px;right:6px;bottom:6px;border:1px solid var(--paper-darker);z-index:-1;}
+.skill-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem;}
+.skill-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border:1px solid var(--paper-darker);color:var(--ink-light);background:var(--paper);}
+.skill-tag.hot{border-color:var(--accent-light);color:var(--accent);background:var(--accent-pale);}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:1.5rem;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--ink);display:block;}
+.stat-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-faint);display:block;margin-top:2px;}
+
+.section{padding:80px 2rem;max-width:1100px;margin:0 auto;}
+.section-divider{border:none;border-top:1px solid var(--paper-darker);max-width:1100px;margin:0 auto;}
+.section-header{margin-bottom:3rem;}
+.section-num{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:0.5rem;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;color:var(--ink);line-height:1.1;}
+.section-sub{font-size:15px;color:var(--ink-light);margin-top:0.5rem;font-style:italic;}
+.marker-underline{background:linear-gradient(to bottom,transparent 60%,var(--accent-pale) 60%);display:inline;}
+
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2px;}
+.project-card{background:var(--paper-dark);border:1px solid var(--paper-darker);padding:2rem;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;position:relative;overflow:hidden;}
+.project-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.08);}
+.project-card::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 0.3s ease;}
+.project-card:hover::after{transform:scaleX(1);}
+.project-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:0.8rem;display:block;}
+.project-tag.hackathon{color:var(--green);background:var(--green-pale);padding:3px 8px;display:inline-block;}
+.project-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--ink);margin-bottom:0.8rem;line-height:1.2;}
+.project-desc{font-size:13.5px;color:var(--ink-light);line-height:1.7;margin-bottom:1.2rem;}
+.project-techs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.2rem;}
+.tech-pill{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border:1px solid var(--paper-darker);color:var(--ink-faint);background:var(--paper);}
+.project-cta{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:6px;}
+.project-cta svg{transition:transform 0.2s;}
+.project-card:hover .project-cta svg{transform:translateX(4px);}
+
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(20,17,14,0.85);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem;opacity:0;visibility:hidden;transition:opacity 0.3s,visibility 0.3s;}
+.modal-overlay.open{opacity:1;visibility:visible;}
+.modal-box{background:var(--paper);max-width:760px;width:100%;padding:0;margin:auto;position:relative;transform:translateY(20px);transition:transform 0.3s;}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-header{background:var(--ink);color:var(--paper);padding:2.5rem 3rem 2rem;position:relative;}
+.modal-close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:1px solid #555;color:#aaa;cursor:pointer;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;transition:all 0.2s;}
+.modal-close:hover{border-color:#e8a07a;color:#e8a07a;}
+.modal-tag{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;color:#e8a07a;margin-bottom:0.8rem;display:block;}
+.modal-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;line-height:1.1;margin-bottom:0.5rem;color:var(--paper);}
+.modal-subtitle{font-size:13px;color:#888;font-family:'DM Mono',monospace;}
+.modal-body{padding:2.5rem 3rem;}
+.step-item{display:grid;grid-template-columns:48px 1fr;gap:1.5rem;margin-bottom:2rem;padding-bottom:2rem;border-bottom:1px solid var(--paper-darker);}
+.step-item:last-child{border-bottom:none;}
+.step-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;color:var(--accent-pale);line-height:1;padding-top:4px;text-align:right;}
+.step-content h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;}
+.step-content p{font-size:14px;color:var(--ink-light);line-height:1.7;}
+.step-badge{display:inline-block;background:var(--accent-pale);color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;padding:3px 8px;margin-top:6px;text-transform:uppercase;}
+.modal-result{background:var(--paper-dark);border:1px solid var(--paper-darker);padding:1.5rem;margin-top:1rem;}
+.modal-result-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;display:block;}
+.result-stats{display:flex;gap:2rem;flex-wrap:wrap;}
+.result-stat .num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--ink);display:block;}
+.result-stat .lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint);}
+.modal-github{display:inline-flex;align-items:center;gap:8px;margin-top:1.5rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px;transition:color 0.2s,border-color 0.2s;}
+.modal-github:hover{color:var(--accent);border-color:var(--accent);}
+
+.exp-timeline{position:relative;padding-left:2rem;}
+.exp-timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--paper-darker);}
+.exp-item{position:relative;margin-bottom:2.5rem;}
+.exp-dot{position:absolute;left:-2.4rem;top:6px;width:8px;height:8px;background:var(--accent);border-radius:50%;}
+.exp-date{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);margin-bottom:0.4rem;display:block;}
+.exp-role{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:0.1rem;}
+.exp-company{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:0.8rem;}
+.exp-points{list-style:none;}
+.exp-points li{font-size:14px;color:var(--ink-light);padding:4px 0 4px 1.2rem;position:relative;line-height:1.6;}
+.exp-points li::before{content:'—';position:absolute;left:0;color:var(--accent-light);font-size:12px;}
+
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;}
+.skill-group{background:var(--paper-dark);border:1px solid var(--paper-darker);padding:1.5rem;}
+.skill-group-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;padding-bottom:0.7rem;border-bottom:1px solid var(--paper-darker);display:block;}
+.skill-list{list-style:none;}
+.skill-list li{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--ink-light);padding:3px 0;}
+
+.edu-block{background:var(--paper-dark);border:1px solid var(--paper-darker);border-left:3px solid var(--accent);padding:1.5rem 2rem;margin-bottom:1rem;}
+.edu-degree{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--ink);}
+.edu-uni{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:1px;margin:0.3rem 0;}
+.edu-meta{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-faint);}
+.cert-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;}
+.cert-item{background:var(--paper-dark);border:1px solid var(--paper-darker);padding:1rem 1.2rem;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-light);}
+.cert-item strong{display:block;color:var(--ink);font-weight:500;margin-bottom:3px;font-size:12px;}
+
+.contact-row{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.contact-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:0.3rem;}
+.contact-val{font-size:15px;color:var(--ink);display:block;margin-bottom:1.5rem;}
+.contact-val a{color:var(--accent);text-decoration:none;}
+.contact-val a:hover{text-decoration:underline;}
+
+footer{border-top:1px solid var(--paper-darker);padding:2rem;text-align:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-faint);letter-spacing:1px;}
+
+@media(max-width:768px){
+  .hero{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .contact-row{grid-template-columns:1fr;}
+  .cert-list{grid-template-columns:1fr;}
+  .modal-header,.modal-body{padding:1.5rem;}
+  .step-item{grid-template-columns:32px 1fr;}
+  nav{padding:0 1rem;}
+  .nav-links{gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="welcome-overlay">
+  <div class="welcome-inner">
+    <span class="hand-label">Portfolio — Somi Singh</span>
+    <h1>Hello,<br/><em>what's your name?</em></h1>
+    <p>I'll make this personal for you.</p>
+    <div class="welcome-input-row">
+      <input id="visitor-name" type="text" placeholder="Type your name..." autocomplete="off" autofocus/>
+      <button id="enter-btn">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <a href="#hero" class="nav-logo">Somi<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <span id="greeting-tag"></span>
+</nav>
+
+<section id="hero" class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">AI / ML Engineer</div>
+    <h1 class="hero-name">Somi<br/>Singh</h1>
+    <p class="hero-title">Building machines that think.</p>
+    <p class="hero-desc">Production-grade AI systems across Computer Vision, NLP, and Generative AI. From RAG pipelines to real-time inference — I close the gap between research and reality.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">View My Work</a>
+      <a href="mailto:somisingh4085@gmail.com" class="btn-outline">Get in Touch</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);">Quick Profile</span>
+      <div class="stat-row">
+        <div class="stat-item"><span class="stat-num">4+</span><span class="stat-label">Projects</span></div>
+        <div class="stat-item"><span class="stat-num">83%</span><span class="stat-label">Best Recall</span></div>
+        <div class="stat-item"><span class="stat-num">2</span><span class="stat-label">Internships</span></div>
+      </div>
+      <div style="margin-top:1.5rem;border-top:1px solid var(--paper-darker);padding-top:1.2rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:0.8rem;">Core Stack</span>
+        <div class="skill-tags">
+          <span class="skill-tag hot">PyTorch</span><span class="skill-tag hot">LangChain</span><span class="skill-tag hot">FastAPI</span>
+          <span class="skill-tag">OpenCV</span><span class="skill-tag">HuggingFace</span><span class="skill-tag">LangGraph</span>
+          <span class="skill-tag">AWS</span><span class="skill-tag">XGBoost</span><span class="skill-tag">RAG</span>
+        </div>
+      </div>
+      <div style="margin-top:1.2rem;border-top:1px solid var(--paper-darker);padding-top:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-faint);">📍 Mumbai, India &nbsp;·&nbsp; Open to Opportunities</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<section id="projects" class="section">
+  <div class="section-header">
+    <span class="section-num">01 — Selected Work</span>
+    <h2 class="section-title">Projects &<br/><span class="marker-underline">Experiments</span></h2>
+    <p class="section-sub">Click any project to see the full process, step by step.</p>
+  </div>
+  <div class="projects-grid">
+
+    <div class="project-card" onclick="openModal('defect')">
+      <span class="project-tag hackathon">🏆 AI Hackathon</span>
+      <h3 class="project-title">Defect Detection in Hot Rolling</h3>
+      <p class="project-desc">Predicting steel coil Alpha defects before they reach customers — a factory-floor ML pipeline with 83% recall through threshold tuning and class balancing on severely imbalanced data.</p>
+      <div class="project-techs">
+        <span class="tech-pill">XGBoost</span><span class="tech-pill">SMOTETomek</span><span class="tech-pill">KNN Imputer</span><span class="tech-pill">scikit-learn</span><span class="tech-pill">pandas</span>
+      </div>
+      <span class="project-cta">See process <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </div>
+
+    <div class="project-card" onclick="openModal('rag')">
+      <span class="project-tag">Generative AI · RAG</span>
+      <h3 class="project-title">Enterprise Agentic RAG System</h3>
+      <p class="project-desc">A production-grade autonomous agent combining vector search, BM25 retrieval, cross-encoder reranking, and live web search — with real-time streaming via WebSockets.</p>
+      <div class="project-techs">
+        <span class="tech-pill">LangGraph</span><span class="tech-pill">Qdrant</span><span class="tech-pill">FastAPI</span><span class="tech-pill">LangChain</span><span class="tech-pill">Redis</span><span class="tech-pill">Tavily</span>
+      </div>
+      <span class="project-cta">See process <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </div>
+
+    <div class="project-card" onclick="openModal('attendance')">
+      <span class="project-tag">Computer Vision · Automation</span>
+      <h3 class="project-title">AI Attendance Management System</h3>
+      <p class="project-desc">Real-time face + voice recognition eliminating manual attendance tracking. Handles 10+ concurrent students per frame with 80% accuracy on uncontrolled classroom data.</p>
+      <div class="project-techs">
+        <span class="tech-pill">OpenCV</span><span class="tech-pill">face_recognition</span><span class="tech-pill">MediaPipe</span><span class="tech-pill">SQLite</span><span class="tech-pill">Streamlit</span>
+      </div>
+      <span class="project-cta">See process <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </div>
+
+    <div class="project-card" onclick="openModal('fitness')">
+      <span class="project-tag">Computer Vision · NLP</span>
+      <h3 class="project-title">AI Real-Time Fitness Coach</h3>
+      <p class="project-desc">Pose estimation + LLM-powered voice coaching across five exercise types. Counts reps, corrects posture, and tracks long-term workout history — all hands-free.</p>
+      <div class="project-techs">
+        <span class="tech-pill">MediaPipe</span><span class="tech-pill">OpenCV</span><span class="tech-pill">Groq LLM</span><span class="tech-pill">WebRTC</span><span class="tech-pill">TTS</span><span class="tech-pill">SQLite</span>
+      </div>
+      <span class="project-cta">See process <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+    </div>
+
+  </div>
+</section>
+
+<!-- MODAL: Defect Detection -->
+<div class="modal-overlay" id="modal-defect" onclick="closeModalOutside(event,'defect')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('defect')">✕</button>
+      <span class="modal-tag">🏆 AI Hackathon Project · Binary Classification</span>
+      <h2 class="modal-title">Defect Detection in<br/>Hot Rolling</h2>
+      <p class="modal-subtitle">XGBoost · SMOTETomek · KNN Imputer · Stratified Cross Validation</p>
+    </div>
+    <div class="modal-body">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Problem Understanding</h4>
+          <p>Alpha defects in hot-rolled steel coils cannot be detected inline — coils are under tension during inspection. Only sample checks at the final stage catch defects, leading to customer complaints and product downgrades. The goal: predict defects using 49 process sensor readings per coil, before shipping.</p>
+          <span class="step-badge">Real factory problem</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Dataset Analysis</h4>
+          <p>Train set: 1,352 rows × 51 columns. Test set: 339 rows × 50 columns. Features X1–X49 were process sensor readings: temperature, speed, force, pressure, thickness, roll gap. Target Y: 0 (No defect, 95%) or 1 (Alpha defect, 5%). Severely imbalanced data was the central challenge.</p>
+          <span class="step-badge">49 sensor features · 5% defect rate</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Data Preprocessing — KNN Imputer & IQR Capping</h4>
+          <p>12 columns had missing values. Used KNN Imputer (n=5, distance-weighted) for contextual imputation rather than simple mean/median fills. Handled outliers in sensor readings with IQR Capping — cap limits were learned from train data and applied to test data too, preventing data leakage.</p>
+          <span class="step-badge">KNN Imputer · IQR Capping</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Class Imbalance — SMOTETomek + scale_pos_weight</h4>
+          <p>With only 5% defects, standard models ignored the minority class entirely. Applied SMOTETomek — combining SMOTE oversampling (generates synthetic minority samples) with Tomek Links removal (cleans noisy borderline majority samples). Also set scale_pos_weight in XGBoost to further penalise missing defects.</p>
+          <span class="step-badge">SMOTETomek · scale_pos_weight</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>Model Training — XGBoost + Stratified K-Fold</h4>
+          <p>Used XGBoost as the primary classifier (gradient-boosted trees excel on tabular data). Applied StandardScaler on features. Validated with 5-Fold Stratified Cross Validation to ensure each fold preserved the 5% defect ratio — critical since the validation set had only ~10 positive samples otherwise.</p>
+          <span class="step-badge">XGBoost · StratifiedKFold(n=5)</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">06</div>
+        <div class="step-content">
+          <h4>Threshold Tuning — The Game Changer</h4>
+          <p>Default threshold of 0.5 gave only 20% recall. By tuning the decision threshold down to 0.01, the model was made to "flag anything remotely suspicious." This jumped recall from 20% to 83%, catching 55 out of 66 actual defects. A deliberate trade-off: more false positives, far fewer missed defects in the real factory.</p>
+          <span class="step-badge">Threshold: 0.5 → 0.01 · Recall journey: 20% → 83%</span>
+        </div>
+      </div>
+      <div class="modal-result">
+        <span class="modal-result-title">Final Results</span>
+        <div class="result-stats">
+          <div class="result-stat"><span class="num">83%</span><span class="lbl">Defect Recall</span></div>
+          <div class="result-stat"><span class="num">55/66</span><span class="lbl">Defects Caught</span></div>
+          <div class="result-stat"><span class="num">+315%</span><span class="lbl">Improvement</span></div>
+          <div class="result-stat"><span class="num">0.01</span><span class="lbl">Optimal Threshold</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RAG -->
+<div class="modal-overlay" id="modal-rag" onclick="closeModalOutside(event,'rag')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('rag')">✕</button>
+      <span class="modal-tag">Generative AI · Agentic RAG</span>
+      <h2 class="modal-title">Enterprise Agentic<br/>RAG System</h2>
+      <p class="modal-subtitle">Python · FastAPI · LangGraph · Qdrant · Redis · WebSockets · Streamlit</p>
+    </div>
+    <div class="modal-body">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Problem: Context-Blind LLMs</h4>
+          <p>Standard LLMs have no access to private documents or real-time data. Simple vector search misses keyword-specific matches and can't handle live information needs. The goal: build a system smart enough to route queries to the right retrieval method automatically, without manual configuration per question.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>PDF Ingestion Pipeline with Semantic Chunking</h4>
+          <p>Built a high-performance ingestion system that reads PDFs, splits them using semantic chunking (preserving context across sentence boundaries), generates embeddings, and stores them in Qdrant vector database. Redis was integrated for conversation memory, maintaining context across multi-turn dialogue.</p>
+          <span class="step-badge">Qdrant Vector DB · Redis Conversation Memory</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Hybrid Retrieval — Vector + BM25 + Reranker</h4>
+          <p>Implemented a three-stage retrieval strategy: Qdrant vector search (semantic similarity), BM25 keyword retrieval (exact term matching), and a cross-encoder reranker to merge and re-score results by true relevance. This hybrid approach significantly outperformed single-method baselines on answer accuracy.</p>
+          <span class="step-badge">Hybrid Retrieval · Cross-Encoder Reranking</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>LangGraph Autonomous Planning Agent</h4>
+          <p>Engineered an LLM-powered agent using LangGraph that classifies query complexity in real-time and dynamically routes to: vector retrieval for document questions, Tavily API for live web search, or direct LLM generation for conversational queries. The agent decides the best path per query without hardcoded rules.</p>
+          <span class="step-badge">LangGraph · Tavily API · Multi-tool Routing</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>Real-Time Streaming via WebSockets</h4>
+          <p>Built a FastAPI backend with WebSocket support to stream LLM responses token-by-token. Users see answers forming in real-time rather than waiting for full generation. Sub-second latency achieved for the retrieval step, with streaming response appearing immediately after.</p>
+          <span class="step-badge">FastAPI · WebSockets · Sub-second Retrieval</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">06</div>
+        <div class="step-content">
+          <h4>Modular Microservices Architecture</h4>
+          <p>The system was designed as a modular microservices backend — each component (ingestion, retrieval, agent, memory) is independently deployable and replaceable. This enables enterprise-scale extensibility: new data sources or AI tools can be plugged in without rewriting the core system.</p>
+          <span class="step-badge">Microservices · Enterprise Architecture</span>
+        </div>
+      </div>
+      <a href="https://github.com/somi4085/Enterprise_agentic_rag" target="_blank" class="modal-github">View on GitHub →</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Attendance -->
+<div class="modal-overlay" id="modal-attendance" onclick="closeModalOutside(event,'attendance')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('attendance')">✕</button>
+      <span class="modal-tag">Computer Vision · Automation</span>
+      <h2 class="modal-title">AI Attendance<br/>Management System</h2>
+      <p class="modal-subtitle">Python · OpenCV · face_recognition · MediaPipe · SQLite · Streamlit</p>
+    </div>
+    <div class="modal-body">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Problem: Manual Attendance is Broken</h4>
+          <p>Traditional roll-calls are time-consuming, error-prone, and don't scale. The goal: identify every student in a live video frame automatically, log attendance to a database, and eliminate teacher overhead entirely — even in classrooms of 10+ students appearing simultaneously.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Face Encoding & Registration Pipeline</h4>
+          <p>Built a registration module where each student's face is captured from multiple angles and converted into 128-dimensional face encodings using the face_recognition library (dlib under the hood). Encodings are stored persistently and loaded on system startup for fast inference without re-training.</p>
+          <span class="step-badge">128-d Face Encodings · dlib</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Real-Time Multi-Face Detection & Recognition</h4>
+          <p>Used OpenCV to capture live webcam frames and face_recognition's HOG-based detector to locate all faces simultaneously. Optimised by downscaling frames before detection and upscaling bounding boxes for matching — cutting inference time to under 2 seconds per frame.</p>
+          <span class="step-badge">Multi-face detection · Frame optimization</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Voice Recognition Integration</h4>
+          <p>Added a secondary voice recognition pipeline using MediaPipe and speech libraries, allowing attendance confirmation via voice when face recognition is uncertain (low-light, partial occlusion). This dual-modality approach improved reliability in real classroom conditions.</p>
+          <span class="step-badge">MediaPipe · Dual-modality pipeline</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>Database & Automated Reporting</h4>
+          <p>Designed a relational SQLite schema tracking student ID, name, timestamp, and session. Built automated reporting: daily attendance summaries, per-student history, and one-click CSV export. A Streamlit dashboard made all data accessible to non-technical teachers without any coding.</p>
+          <span class="step-badge">SQLite · Streamlit · CSV Export</span>
+        </div>
+      </div>
+      <div class="modal-result">
+        <span class="modal-result-title">Key Outcomes</span>
+        <div class="result-stats">
+          <div class="result-stat"><span class="num">~80%</span><span class="lbl">Face Rec Accuracy</span></div>
+          <div class="result-stat"><span class="num">~50%</span><span class="lbl">Overhead Reduced</span></div>
+          <div class="result-stat"><span class="num">&lt;2s</span><span class="lbl">Inference Latency</span></div>
+          <div class="result-stat"><span class="num">10+</span><span class="lbl">Concurrent Students</span></div>
+        </div>
+      </div>
+      <a href="https://github.com/somi4085/AI_Attendance" target="_blank" class="modal-github">View on GitHub →</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Fitness -->
+<div class="modal-overlay" id="modal-fitness" onclick="closeModalOutside(event,'fitness')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal('fitness')">✕</button>
+      <span class="modal-tag">Computer Vision · NLP · Real-time</span>
+      <h2 class="modal-title">AI Real-Time<br/>Fitness Coach</h2>
+      <p class="modal-subtitle">Python · MediaPipe · OpenCV · Groq LLM · WebRTC · TTS · SQLite</p>
+    </div>
+    <div class="modal-body">
+      <div class="step-item">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>Concept: Personal Trainer in Your Webcam</h4>
+          <p>Personal trainers are expensive and not always available. Fitness apps don't actually watch your form. This project combined real-time pose estimation with an LLM coach to give spoken feedback on exercise technique — making professional-grade coaching free and accessible via any webcam.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Pose Estimation with MediaPipe</h4>
+          <p>Used MediaPipe Pose to extract 33 3D body landmarks from webcam frames in real time. Focused on key joints — shoulder, elbow, wrist, hip, knee, ankle — to compute biomechanical joint angles for five exercise types: squats, push-ups, bicep curls, shoulder press, and lunges.</p>
+          <span class="step-badge">33 landmarks · 5 exercise types</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Automatic Rep Counting via Angle Thresholds</h4>
+          <p>Implemented a state machine for each exercise: joint angles cross a "down" threshold → rep starts; cross an "up" threshold → rep completes, counter increments. Used biomechanical research to determine correct angle thresholds per exercise, ensuring reps only count when form is sufficiently correct.</p>
+          <span class="step-badge">Biomechanical thresholds · State machine</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>Real-Time Posture Correction Feedback</h4>
+          <p>Beyond counting, the system detects form errors — back angle during squats, elbow flare during push-ups, knee cave during lunges — and overlays visual corrections on the video feed. Text cues appear frame-by-frame when form deviates from safe biomechanical thresholds.</p>
+          <span class="step-badge">Real-time form analysis · Visual overlay</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>LLM + TTS Voice Coach (Groq API)</h4>
+          <p>Integrated Groq's LLM API (ultra-low latency inference) to generate personalised coaching commentary based on the user's current exercise, rep count, and detected form flags. Text-to-Speech converts responses to audio, giving hands-free coaching without needing to look at the screen.</p>
+          <span class="step-badge">Groq LLM · TTS · Hands-free coaching</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">06</div>
+        <div class="step-content">
+          <h4>Analytics Dashboard & Session History</h4>
+          <p>Every workout session is logged to SQLite — exercise type, rep count, date, duration. A Streamlit dashboard visualises per-session history and long-term progress trends week-over-week. WebRTC support was added to enable browser-based access without requiring any desktop installation.</p>
+          <span class="step-badge">SQLite · Streamlit · WebRTC</span>
+        </div>
+      </div>
+      <a href="https://github.com/somi4085/ai-gym-trainer" target="_blank" class="modal-github">View on GitHub →</a>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider"/>
+
+<section id="experience" class="section">
+  <div class="section-header">
+    <span class="section-num">02 — Experience</span>
+    <h2 class="section-title">Where I've<br/><span class="marker-underline">Worked</span></h2>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;">
+    <div class="exp-timeline">
+      <div class="exp-item">
+        <div class="exp-dot"></div>
+        <span class="exp-date">June 2026 — Present</span>
+        <div class="exp-role">Machine Learning Intern</div>
+        <div class="exp-company">Unified Mentor Ltd · Mumbai</div>
+        <ul class="exp-points">
+          <li>Developing and deploying ML models under structured industry mentorship, applying supervised and unsupervised learning to real-world datasets.</li>
+          <li>Conducting data preprocessing, feature engineering, model training, hyperparameter tuning, and performance evaluation using Python, scikit-learn, and PyTorch.</li>
+          <li>Collaborating with senior ML engineers to design data pipelines and optimise model accuracy and inference latency for production environments.</li>
+          <li>Documenting experiments using ML lifecycle best practices: version control with Git and experiment tracking.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exp-timeline">
+      <div class="exp-item">
+        <div class="exp-dot"></div>
+        <span class="exp-date">Remote</span>
+        <div class="exp-role">Java Developer Intern</div>
+        <div class="exp-company">InternPe</div>
+        <ul class="exp-points">
+          <li>Developed Java-based applications applying OOP principles — encapsulation, inheritance, polymorphism — across multi-class, production-style codebases.</li>
+          <li>Built functional projects with backend logic, exception handling, Java Collections Framework, and file I/O operations, delivering clean, maintainable code.</li>
+          <li>Strengthened debugging practices through systematic issue identification, consistently reducing defect rates across delivered modules.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<section id="skills" class="section">
+  <div class="section-header">
+    <span class="section-num">03 — Technical Skills</span>
+    <h2 class="section-title">The Craft<br/><span class="marker-underline">Behind the Work</span></h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-group">
+      <span class="skill-group-title">ML & AI</span>
+      <ul class="skill-list">
+        <li>Machine Learning · Deep Learning</li>
+        <li>NLP · Computer Vision</li>
+        <li>Generative AI · LLMs · RAG</li>
+        <li>Agentic AI · Transformers</li>
+        <li>Prompt Engineering · Fine-Tuning</li>
+        <li>Supervised & Unsupervised Learning</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <span class="skill-group-title">Frameworks & Libraries</span>
+      <ul class="skill-list">
+        <li>PyTorch · TensorFlow · Scikit-learn</li>
+        <li>HuggingFace Transformers · XGBoost</li>
+        <li>OpenCV · MediaPipe</li>
+        <li>LangChain · LangGraph</li>
+        <li>FastAPI · Streamlit</li>
+        <li>Pandas · NumPy · Matplotlib</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <span class="skill-group-title">Languages & Databases</span>
+      <ul class="skill-list">
+        <li>Python (Advanced) · Java · SQL · JS</li>
+        <li>PostgreSQL · MySQL · SQLite</li>
+        <li>Supabase · Qdrant (Vector DB)</li>
+        <li>Redis</li>
+      </ul>
+    </div>
+    <div class="skill-group">
+      <span class="skill-group-title">Cloud & DevOps</span>
+      <ul class="skill-list">
+        <li>AWS — S3, EC2, Lambda, SageMaker</li>
+        <li>GCP — Vertex AI, Cloud Run</li>
+        <li>Docker · GitHub Actions · CI/CD</li>
+        <li>REST APIs · WebSockets · Postman</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<section class="section">
+  <div class="section-header">
+    <span class="section-num">04 — Education & Certifications</span>
+    <h2 class="section-title">Foundations &<br/><span class="marker-underline">Credentials</span></h2>
+  </div>
+  <div class="edu-block">
+    <div class="edu-degree">Bachelor of Science in Information Technology</div>
+    <div class="edu-uni">University of Mumbai</div>
+    <div class="edu-meta">Graduated May 2024 · CGPA: 7.60 / 10 · First Class</div>
+  </div>
+  <ul class="cert-list">
+    <li class="cert-item"><strong>Machine Learning Internship</strong>Unified Mentor Ltd — 2026</li>
+    <li class="cert-item"><strong>Java Development Internship</strong>InternPe — OOP & backend logic</li>
+    <li class="cert-item"><strong>MERN Stack Development</strong>MongoDB, Express.js, React.js, Node.js</li>
+    <li class="cert-item"><strong>CSS & Responsive Web Design</strong>Flexbox, Grid, modern styling</li>
+  </ul>
+</section>
+
+<hr class="section-divider"/>
+
+<section id="contact" class="section">
+  <div class="section-header">
+    <span class="section-num">05 — Contact</span>
+    <h2 class="section-title">Let's Build<br/><span class="marker-underline">Something Together</span></h2>
+  </div>
+  <div class="contact-row">
+    <div>
+      <span class="contact-label">Email</span>
+      <span class="contact-val"><a href="mailto:somisingh4085@gmail.com">somisingh4085@gmail.com</a></span>
+      <span class="contact-label">Phone</span>
+      <span class="contact-val">+91 9172697569</span>
+      <span class="contact-label">Location</span>
+      <span class="contact-val">Mumbai, India</span>
+      <span class="contact-label">GitHub</span>
+      <span class="contact-val"><a href="https://github.com/somi4085" target="_blank">github.com/somi4085</a></span>
+      <span class="contact-label">LinkedIn</span>
+      <span class="contact-val"><a href="https://linkedin.com/in/somi-singh-097110282" target="_blank">linkedin.com/in/somi-singh-097110282</a></span>
+    </div>
+    <div style="background:var(--paper-dark);border:1px solid var(--paper-darker);padding:2.5rem;">
+      <p style="font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;color:var(--ink-light);line-height:1.8;margin-bottom:1.5rem;">"I'm currently open to AI/ML engineering roles, research collaborations, and interesting projects at the intersection of deep learning and real-world systems."</p>
+      <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);">— Somi Singh</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Somi Singh &nbsp;·&nbsp; Mumbai, India &nbsp;·&nbsp; Built with care</span>
+</footer>
+
+<script>
+const overlay=document.getElementById('welcome-overlay');
+const input=document.getElementById('visitor-name');
+const enterBtn=document.getElementById('enter-btn');
+const greetingTag=document.getElementById('greeting-tag');
+function enterPortfolio(){
+  const name=input.value.trim();
+  if(!name){input.focus();return;}
+  overlay.classList.add('hidden');
+  greetingTag.textContent='Hello, '+name+' ✦';
+  document.body.style.overflow='';
+}
+enterBtn.addEventListener('click',enterPortfolio);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')enterPortfolio();});
+
+function openModal(id){
+  document.getElementById('modal-'+id).classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(id){
+  document.getElementById('modal-'+id).classList.remove('open');
+  document.body.style.overflow='';
+}
+function closeModalOutside(e,id){
+  if(e.target===document.getElementById('modal-'+id))closeModal(id);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')['defect','rag','attendance','fitness'].forEach(id=>closeModal(id));
+});
+</script>
+</body>
+</html>
